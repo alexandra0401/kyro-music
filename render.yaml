@@ -1,61 +1,49 @@
 services:
   - type: web
-    name: kyro-music-v19
+    name: kyro-music
     runtime: node
     region: oregon
-    plan: starter           
+    plan: free
     rootDir: backend
     buildCommand: npm ci --omit=dev
     startCommand: npm start
     healthCheckPath: /healthz
-    disk:                    
-      name: kyro-audio
-      mountPath: /var/data
-      sizeGB: 5
     envVars:
-      - key: NODE_VERSION    
+      - key: NODE_VERSION
         value: 22.13.0
       - key: NODE_ENV
         value: production
-      - key: TRUST_PROXY    
+      - key: TRUST_PROXY
         value: "1"
-      - key: AUDIO_DIR
-        value: /var/data/audio
 
+      # Base de datos externa: estos valores los copias del proveedor (TiDB Cloud, etc.)
       - key: DB_HOST
-        fromService:
-          type: pserv
-          name: kyro-mysql
-          property: host
+        sync: false
       - key: DB_PORT
-        value: "3306"
+        sync: false
       - key: DB_USER
-        value: root
+        sync: false
       - key: DB_PASSWORD
-        fromService:
-          type: pserv
-          name: kyro-mysql
-          envVarKey: MYSQL_ROOT_PASSWORD
+        sync: false
       - key: DB_NAME
         value: kyro
-
+      - key: DB_SSL
+        value: "1"
 
       - key: JWT_SECRET
         generateValue: true
       - key: DATA_KEY
         generateValue: true
 
-    
-      - key: APP_URL        
+      - key: APP_URL
         sync: false
       - key: ADMIN_EMAIL
         sync: false
-      - key: ADMIN_PASSWORD  
+      - key: ADMIN_PASSWORD
         sync: false
-      - key: CODIGO_ADMIN   
+      - key: CODIGO_ADMIN
         sync: false
 
-  
       - key: PASARELA
         value: sandbox
       - key: PERMITIR_PASARELA_PRUEBA
@@ -75,20 +63,3 @@ services:
         sync: false
       - key: JAMENDO_CLIENT_ID
         sync: false
-
-  - type: pserv
-    name: kyro-mysql
-    runtime: docker
-    region: oregon
-    plan: starter
-    dockerfilePath: ./mysql/Dockerfile
-    dockerContext: ./mysql
-    disk:
-      name: kyro-mysql-data
-      mountPath: /var/lib/mysql
-      sizeGB: 10
-    envVars:
-      - key: MYSQL_ROOT_PASSWORD
-        generateValue: true
-      - key: MYSQL_DATABASE
-        value: kyro
