@@ -1,0 +1,22 @@
+{
+  "name": "kyro-music-backend",
+  "version": "1.0.0",
+  "description": "API de Kyro Music (monedero, rocola, Memory Match, pasarela de pagos)",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "test": "node --test \"tests/*.test.js\"",
+    "migrar": "node --env-file-if-exists=.env scripts/migrar-sqlite-a-mysql.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.19.2",
+    "express-async-errors": "^3.1.1",
+    "jsonwebtoken": "^9.0.2",
+    "mysql2": "^3.24.6",
+    "nodemailer": "^6.10.1"
+  }
+}

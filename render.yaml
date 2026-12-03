@@ -1,0 +1,94 @@
+services:
+  - type: web
+    name: kyro-music-v19
+    runtime: node
+    region: oregon
+    plan: starter           
+    rootDir: backend
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /healthz
+    disk:                    
+      name: kyro-audio
+      mountPath: /var/data
+      sizeGB: 5
+    envVars:
+      - key: NODE_VERSION    
+        value: 22.13.0
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY    
+        value: "1"
+      - key: AUDIO_DIR
+        value: /var/data/audio
+
+      - key: DB_HOST
+        fromService:
+          type: pserv
+          name: kyro-mysql
+          property: host
+      - key: DB_PORT
+        value: "3306"
+      - key: DB_USER
+        value: root
+      - key: DB_PASSWORD
+        fromService:
+          type: pserv
+          name: kyro-mysql
+          envVarKey: MYSQL_ROOT_PASSWORD
+      - key: DB_NAME
+        value: kyro
+
+
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATA_KEY
+        generateValue: true
+
+    
+      - key: APP_URL        
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD  
+        sync: false
+      - key: CODIGO_ADMIN   
+        sync: false
+
+  
+      - key: PASARELA
+        value: sandbox
+      - key: PERMITIR_PASARELA_PRUEBA
+        value: "1"
+      - key: WOMPI_PUBLIC_KEY
+        sync: false
+      - key: WOMPI_INTEGRITY_SECRET
+        sync: false
+      - key: WOMPI_EVENTS_SECRET
+        sync: false
+
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: JAMENDO_CLIENT_ID
+        sync: false
+
+  - type: pserv
+    name: kyro-mysql
+    runtime: docker
+    region: oregon
+    plan: starter
+    dockerfilePath: ./mysql/Dockerfile
+    dockerContext: ./mysql
+    disk:
+      name: kyro-mysql-data
+      mountPath: /var/lib/mysql
+      sizeGB: 10
+    envVars:
+      - key: MYSQL_ROOT_PASSWORD
+        generateValue: true
+      - key: MYSQL_DATABASE
+        value: kyro
