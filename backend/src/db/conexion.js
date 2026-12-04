@@ -17,6 +17,7 @@ const opcionesBase = () => ({
   dateStrings: true, 
   decimalNumbers: true,
   multipleStatements: false,
+  ...(config.DB_SSL ? { ssl: { rejectUnauthorized: true } } : {}),
 });
 
 const nombreSeguro = (n) => {
@@ -118,7 +119,6 @@ async function iniciar() {
   pool.on('connection', (c) => c.query('SET time_zone = "+00:00"'));
   db.archivoBD = `MySQL ${config.DB_HOST}:${config.DB_PORT}/${nombre}`;
 
-  // 3) Tablas.
   for (const s of sentencias(fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8'))) await db.exec(s);
 
   await agregarColumna('pagos', 'metodo', 'VARCHAR(10) NULL');

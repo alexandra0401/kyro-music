@@ -9,6 +9,8 @@ const app = express();
 if (config.TRUST_PROXY) app.set('trust proxy', /^\d+$/.test(config.TRUST_PROXY) ? Number(config.TRUST_PROXY) : config.TRUST_PROXY);
 app.disable('x-powered-by');
 
+app.get('/healthz', (req, res) => res.type('text').send('ok'));
+
 if (config.ES_PRODUCCION) {
   app.use((req, res, next) => (req.secure ? next() : res.redirect(301, config.APP_URL + req.originalUrl)));
 }

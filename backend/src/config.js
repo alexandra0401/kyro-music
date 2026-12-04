@@ -45,6 +45,7 @@ module.exports = {
   DB_USER: process.env.DB_USER || 'root',
   DB_PASSWORD: process.env.DB_PASSWORD || '',
   DB_NAME: process.env.DB_NAME || 'kyro',
+  DB_SSL: process.env.DB_SSL === '1',
   DB_REINICIAR: process.env.DB_REINICIAR === '1',
   AUDIO_DIR: process.env.AUDIO_DIR || null,
 };
