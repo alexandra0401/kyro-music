@@ -2,7 +2,7 @@ const config = require('../config');
 
 let transporteSmtp = null;
 
-const correoConfigurado = () => Boolean((config.SMTP_USER && config.SMTP_PASS) || config.RESEND_API_KEY);
+const correoConfigurado = () => Boolean((config.SMTP_USER && config.SMTP_PASS) || config.RESEND_API_KEY || config.BREVO_API_KEY);
 
 const usarTransporte = (t) => {
   transporteSmtp = t;
@@ -28,6 +28,18 @@ async function enviarCorreo({ a, asunto, html }) {
 
   if (config.SMTP_USER && config.SMTP_PASS) {
     await obtenerTransporte().sendMail({ from: de, to: a, subject: asunto, html, text: aTexto(html) });
+    return true;
+  }
+
+  if (config.BREVO_API_KEY) {
+    const m = /^\s*(.*?)\s*<([^>]+)>\s*$/.exec(de || '');
+    const remitente = m ? { name: m[1].replace(/^"|"$/g, '') || 'Kyro Music', email: m[2] } : { name: 'Kyro Music', email: de };
+    const respuesta = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: { 'api-key': config.BREVO_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({ sender: remitente, to: [{ email: a }], subject: asunto, htmlContent: html, textContent: aTexto(html) }),
+    });
+    if (!respuesta.ok) throw new Error('Brevo respondió ' + respuesta.status + ': ' + (await respuesta.text()));
     return true;
   }
 
